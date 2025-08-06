@@ -27,6 +27,7 @@
     "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
     "react-tag-input": "^6.10.6",
+    "react-toastify": "^11.0.5",
     "reactjs-popup": "^2.0.6",
     "slugify": "^1.6.6",
     "tailwind-merge": "^3.3.0"
@@ -40,6 +41,7 @@
     "@types/nodemailer": "^6.4.17",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/react-toastify": "^4.0.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

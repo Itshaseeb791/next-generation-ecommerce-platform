@@ -33,8 +33,23 @@ const toggleSelectedItem = (item: CartItem) => {
       alert("Please select at least one item to checkout.");
       return;
     }
-   
-    router.push('/checkout');
+    console.log(selectedItems)
+    //  localStorage.setItem('checkoutItem', JSON.stringify(checkoutItem));
+
+      const checkoutItems = selectedItems.map((item) => ({
+    productId: item.productId,
+    variantId: item.variantId,
+    size: item.size,
+    quantity: item.quantity,
+    name: item.name,
+    price: item.price,
+    image: item.image,
+  }));
+console.log("checkout cart items ", checkoutItems)
+  // Save to localStorage
+  localStorage.setItem('checkoutItem', JSON.stringify(checkoutItems));
+    // localStorage.setItem("checkoutItem", JSON.stringify(selectedItems));
+    router.push('/checkOut');
 
   }
 

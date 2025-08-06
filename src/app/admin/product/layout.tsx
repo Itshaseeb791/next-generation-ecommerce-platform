@@ -1,5 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'
 
 const Page = ({children}:{children:React.ReactNode}) => {
   return (
@@ -38,6 +40,7 @@ const Page = ({children}:{children:React.ReactNode}) => {
         {/* Content placeholder */}
         <main className="pt-4 px-0">
          {children}
+          <ToastContainer /> 
         </main>
       </div>
     </div>

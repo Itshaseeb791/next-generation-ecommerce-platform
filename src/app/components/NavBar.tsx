@@ -60,7 +60,7 @@ const Navbar: React.FC = () => {
           <span className="hover:underline cursor-pointer">Category</span>
           <div className="absolute left-0 top-full bg-white dark:bg-gray-900 shadow-lg mt-0 rounded-md z-50 min-w-[120px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
             <Link href={{ pathname: "/", query: { category: "men" } }} className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Men</Link>
-            <Link href={{ pathname: "/", query: { category: "woman" } }} className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Women</Link>
+            <Link href={{ pathname: "/", query: { category: "women" } }} className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Women</Link>
           </div>
         </div>
       </div>

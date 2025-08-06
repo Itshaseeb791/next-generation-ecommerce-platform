@@ -8,6 +8,9 @@ const UserProfile = () => {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [order,setOrder]=useState<any[]>([])
+  
+
   const [newAddress, setNewAddress] = useState({
     firstName: '',
     lastName: '',
@@ -19,6 +22,7 @@ const UserProfile = () => {
     country: '',
     isDefault: false,
   });
+
   useEffect(()=>{
     const fetchuser = async () => { 
      const response = await fetch('/api/user/profile/address', {
@@ -26,7 +30,9 @@ const UserProfile = () => {
   headers: {
     'Content-Type': 'application/json',
   }
+
 });
+
 const data =await response.json();
 if(data.success){
   setUser(data.user);
@@ -80,6 +86,29 @@ const setDefault = async (id: string) => {
     console.error("Request failed:", error);
   }
 };
+
+useEffect(()=>{
+  const fetchorder=async()=>{
+  const response=await fetch("api/user/orderdetail",
+  {
+    method:"GET",
+    headers:{
+      "Content-Type":"application/json",
+      },
+       })
+      const data =await response.json();
+      if(data.success){
+        setOrder(data.orders);
+        }
+        else{
+          console.log("Error fetching order");
+        }
+      
+      }
+      
+fetchorder()
+      
+      },[])
 
   const handleAddAddress = async () => {
     const res = await fetch("/api/user/profile/address", {
@@ -186,7 +215,10 @@ return (
   )}
 
   {/* Saved Addresses */}
-  <div>
+  {/* Address + Order in two columns */}
+<div className="flex flex-col lg:flex-row gap-6 mt-8">
+  {/* Saved Addresses */}
+  <div className="w-full lg:w-1/2">
     <h3 className="text-xl font-semibold mb-4 text-gray-800">Saved Addresses</h3>
 
     {user?.addresses?.length > 0 ? (
@@ -229,6 +261,79 @@ return (
       <p className="text-sm text-gray-500">No addresses available.</p>
     )}
   </div>
+
+  {/* Order History */}
+  <div className="w-full lg:w-1/2">
+    <h3 className="text-xl font-semibold mb-4 text-gray-800">Order History</h3>
+
+    {order.length > 0 ? (
+      <div className="space-y-6">
+        {order.map((order, index) => (
+          <div key={index} className="border rounded-xl p-5 bg-white shadow-md space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <p className="text-sm text-gray-600">
+                  Order ID: <span className="font-medium">{order._id}</span>
+                </p>
+                <p className="text-sm text-gray-600">
+                  Date:{" "}
+                  {new Date(order.createdAt).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </p>
+                <p className="text-sm text-gray-600">
+                  Status:{" "}
+                  <span className="font-medium text-blue-600">{order.status}</span>
+                </p>
+                <p className="text-sm text-gray-600">
+                  Payment:{" "}
+                  <span className="font-medium text-green-600">{order.paymentType}</span>
+                </p>
+                <p className="text-sm text-gray-600">
+                  Total: <span className="font-semibold text-black">Rs. {order.totalAmount}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t pt-4 space-y-3">
+              {order.items.map((item: any, i: number) => (
+                <div key={i} className="flex items-start gap-4">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-16 h-16 object-cover rounded"
+                  />
+                  <div className="text-sm">
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-gray-600">Size: {item.size} | Qty: {item.quantity}</p>
+                    <p className="text-gray-800 font-semibold">Rs. {item.price}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t pt-3 text-sm text-gray-600">
+              <p>
+                Ship To:{" "}
+                <span className="font-medium text-black">
+                  {order.shippingAddress.firstName} {order.shippingAddress.lastName},{" "}
+                  {order.shippingAddress.address}, {order.shippingAddress.city},{" "}
+                  {order.shippingAddress.zipCode}, {order.shippingAddress.country}
+                </span>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <p className="text-sm text-gray-500">You haven't placed any orders yet.</p>
+    )}
+  </div>
+</div>
+
+
 </div>
 
 

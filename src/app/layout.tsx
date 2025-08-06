@@ -3,6 +3,8 @@ import './globals.css';
 import { CartProvider } from './context/cartcontext';
 import LayoutWrapper from './components/layoutWraper';
 import { ReactNode } from 'react';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css'
 
 export const metadata = {
   title: 'Your Site',
@@ -15,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <CartProvider>
           <LayoutWrapper>{children}</LayoutWrapper>
+          <ToastContainer /> 
         </CartProvider>
       </body>
     </html>

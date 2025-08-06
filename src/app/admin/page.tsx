@@ -27,6 +27,13 @@ const page = () => {
         >
           Products
         </Link>
+
+          <Link
+                    href="/admin/order"
+                    className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/order" ? "bg-gray-700" : ""}`}
+                  >
+                    Order Managment
+                  </Link>
       </div>
     </aside>
     </div>

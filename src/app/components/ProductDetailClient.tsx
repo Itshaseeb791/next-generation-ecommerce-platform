@@ -82,18 +82,17 @@ const handleAddToCart = async () => {
     }
 
     const checkoutItem = {
-      productId: product._id,
-      name: product.name,
-       image: selectedVariant.images?.[0], 
-      color: selectedVariant.color,
-      size: selectedSize,
-      quantity,
-      price: selectedVariant.price,
-      variantIndex: selectedVariantIndex,
+    productId: product._id,
+    variantId: selectedVariant._id,
+    size: selectedSize,
+    quantity,
+    name: product.name,
+    price: selectedVariant.price,
+    image: selectedVariant.images?.[selectedImageIndex] || selectedVariant.images?.[0], 
     };
 
-    localStorage.setItem('checkoutItem', JSON.stringify(checkoutItem));
-    router.push('/checkout');
+    localStorage.setItem('checkoutItem', JSON.stringify([checkoutItem]));
+    router.push('/checkOut');
   };
 
   return (
@@ -154,6 +153,7 @@ const handleAddToCart = async () => {
     alt={variant.color}
     width={50}
     height={50}
+     unoptimized
     className={`rounded border cursor-pointer ${
       selectedVariantIndex === idx ? 'ring-2 ring-black' : ''
     }`}

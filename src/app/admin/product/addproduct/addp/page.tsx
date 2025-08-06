@@ -1,6 +1,10 @@
+
+
 "use client";
 import { useState,useEffect,useRef } from "react";
 import { WithContext as ReactTags, Tag } from "react-tag-input";
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const colorOptions = [
   { label: "Black", value: "Black" },
@@ -66,12 +70,68 @@ export default function CreateProductPage() {
     sizes: [],
     images: [],
   });
+//   const [addedSizes, setAddedSizes] = useState<string[]>([]);
+// const [sizeStockError, setSizeStockError] = useState("");
+const [totalStockError, setTotalStockError] = useState("");
+const [tempSizeStocks, setTempSizeStocks] = useState<{ [key: string]: string }>({});
+
+  
   const [addedSizes, setAddedSizes] = useState<string[]>([]);
   const [sizeStockError, setSizeStockError] = useState<string>("");
+
+
 
   const handleAddition = (tag: Tag) => {
     setTags([...tags, tag]);
   };
+
+
+  const resetForm = () => {
+  setName("");
+  setDescription("");
+  setGender("");
+  setCategory("");
+  setTags([]);
+  setVariants([]);
+  setCurrentVariant({
+    color: "",
+    price: 0,
+    totalStock: 0,
+    sizes: [],
+    images: [],
+  });
+  setAddedSizes([]);
+  setIsActive(true);
+  setIsFeatured(false);
+
+  // Reset file input
+  if (fileInputRef.current) {
+    fileInputRef.current.value = "";
+  }
+};
+
+useEffect(() => {
+  const totalAllocated = currentVariant.sizes.reduce(
+    (acc, sizeObj) => acc + sizeObj.stock,
+    0
+  );
+
+  if (
+    currentVariant.totalStock > 0 &&
+    totalAllocated > currentVariant.totalStock
+  ) {
+    setSizeStockError(
+      `Allocated stock (${totalAllocated}) exceeds total stock (${currentVariant.totalStock})`
+    );
+  } else {
+    setSizeStockError('');
+  }
+}, [
+  currentVariant.totalStock,
+  JSON.stringify(currentVariant.sizes), // ✅ ensures deep changes are detected
+]);
+
+
 
   const handleDelete = (i: number) => {
     setTags((prev) => prev.filter((_, index) => index !== i));
@@ -98,36 +158,88 @@ const removeImageFromCurrentVariant = (index: number) => {
   }));
 };
 const handleAddSizeStock = (size: string, stock: number) => {
-  const otherSizes = currentVariant.sizes.filter((s) => s.size !== size);
-  const totalSizeStock = otherSizes.reduce((sum, s) => sum + s.stock, 0) + stock;
+  const totalStock = currentVariant.totalStock;
+  const currentSizeTotal = currentVariant.sizes.reduce((sum, s) => sum + s.stock, 0);
 
-  if (totalSizeStock > currentVariant.totalStock) {
-    setSizeStockError("Total size stock exceeds total stock");
+  if (stock < 0) {
+    setSizeStockError('Size stock cannot be negative.');
     return;
   }
 
-  const updatedSizes = [...otherSizes, { size, stock }];
-  setCurrentVariant({ ...currentVariant, sizes: updatedSizes });
-
-  // ✅ Add to addedSizes
-  if (!addedSizes.includes(size)) {
-    setAddedSizes([...addedSizes, size]);
+  if (currentSizeTotal + stock > totalStock) {
+    setSizeStockError('Total size stock exceeds total stock.');
+    return;
   }
 
-  setSizeStockError("");
+  // Prevent duplicate size insertions
+  if (addedSizes.includes(size)) {
+    return;
+  }
+
+  const updatedSizes = [...currentVariant.sizes, { size, stock }];
+  setCurrentVariant({
+    ...currentVariant,
+    sizes: updatedSizes,
+  });
+
+  setAddedSizes([...addedSizes, size]);
+  setSizeStockError('');
 };
 
+
+
+const handleTotalStockChange = (value: number) => {
+  const totalSizeStock = currentVariant.sizes.reduce((sum, s) => sum + s.stock, 0);
+
+  let error = '';
+  if (value <= 0) {
+    error = 'Enter a positive total stock greater than 0';
+  } else if (value < totalSizeStock) {
+    error = `Total stock (${value}) cannot be less than the sum of size stocks (${totalSizeStock})`;
+  }
+
+  setCurrentVariant({
+    ...currentVariant,
+    totalStock: value,
+  });
+  setTotalStockError(error);
+};
+
+const resetSizeStocks = () => {
+  setCurrentVariant((prev) => ({
+    ...prev,
+    sizes: [], // reset sizes in the variant
+  }));
+  setAddedSizes([]); // reset UI-side tracking of sizes
+  setSizeStockError(""); // clear stock validation error
+  setTotalStockError(""); // clear total stock validation error
+   setTempSizeStocks({}); 
+};
+
+
+ const totalAssignedStock = currentVariant.sizes.reduce((sum, s) => sum + s.stock, 0);
+  const remainingStock = Math.max(0, currentVariant.totalStock - totalAssignedStock);
+
   const handleAddVariant = () => {
-   if (
-  !currentVariant.color ||
-  currentVariant.sizes.length === 0 ||
-  currentVariant.images.length === 0 ||
-  currentVariant.price <= 0 ||
-  currentVariant.totalStock <= 0
-) {
-  alert("Please fill out all variant fields");
-  return;
-}
+   const isColored= variants.some((variant)=>
+  variant.color.toLowerCase() === currentVariant.color.toLowerCase()
+   )
+
+   if(isColored){
+        toast.error(`Variant with color "${currentVariant.color}" is already added.`);
+    return;
+   }
+
+    if (
+    !currentVariant.color ||
+    currentVariant.sizes.length === 0 ||
+    currentVariant.images.length === 0 ||
+    currentVariant.price <= 0 ||
+    currentVariant.totalStock <= 0
+  ) {
+    toast.error("All fields must be filled properly. Price and stock must be > 0.");
+    return;
+  }
 setVariants([...variants, currentVariant]);
 
 setCurrentVariant({ color: "", price: 0, totalStock: 0, sizes: [], images: [] });
@@ -151,12 +263,88 @@ const handleDeleteVariant = (index: number) => {
 };
 
 
+const [descriptionError,setDescriptionError]=useState("")
+
+
+
+
 
 
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
-  const formData = new FormData();
+ 
 
+  // Validation checks
+  if (!name.trim()) {
+    toast.error("Product name is required.");
+    return;
+  }
+
+  if (description.trim().length < 10) {
+    toast.error("Description must be at least 10 characters.");
+    return;
+  }
+
+  if (!category.trim()) {
+    toast.error("Category is required.");
+    return;
+  }
+
+  if (!gender.trim()) {
+    toast.error("Gender is required.");
+    return;
+  }
+
+  if (tags.length === 0) {
+    toast.error("At least one tag is required.");
+    return;
+  }
+
+  if (variants.length === 0) {
+    toast.error("At least one variant is required.");
+    return;
+  }
+
+  for (let i = 0; i < variants.length; i++) {
+    const variant = variants[i];
+    if (!variant.color) {
+      toast.error(`Color is required for variant ${i + 1}`);
+      return;
+    }
+
+    if (!variant.price || variant.price <= 0) {
+      toast.error(`Price must be greater than 0 for variant ${i + 1}`);
+      return;
+    }
+
+    if (!variant.totalStock || variant.totalStock <= 0) {
+      toast.error(`Total stock must be greater than 0 for variant ${i + 1}`);
+      return;
+    }
+
+    if (!variant.sizes || variant.sizes.length === 0) {
+      toast.error(`At least one size must be added for variant ${i + 1}`);
+      return;
+    }
+
+    const totalAllocated = variant.sizes.reduce(
+      (acc, sizeObj) => acc + sizeObj.stock,
+      0
+    );
+
+    if (totalAllocated > variant.totalStock) {
+      toast.error(
+        `Total allocated size stock (${totalAllocated}) exceeds total stock (${variant.totalStock}) in variant ${i + 1}`
+      );
+      return;
+    }
+
+    if (!variant.images || variant.images.length === 0) {
+      toast.error(`At least one image must be uploaded for variant ${i + 1}`);
+      return;
+    }
+  }
+ const formData = new FormData();
   formData.append("name", name);
   formData.append("description", description);
   formData.append("category", category);
@@ -164,6 +352,7 @@ const handleDeleteVariant = (index: number) => {
   formData.append("isActive", String(isActive));
   formData.append("isFeatured", String(isFeatured));
   formData.append("tags", JSON.stringify(tags.map((tag) => tag.text)));
+  
 
   variants.forEach((variant, index) => {
     formData.append(`variants[${index}][color]`, variant.color);
@@ -192,12 +381,17 @@ for (const pair of formData.entries()) {
     const result = await res.json();
 
     if (res.ok) {
+       toast.success("Product created successfully ✅");
       console.log("✅ Product created:", result);
+      resetForm(); 
     } else {
+       toast.error("Something went wrong while saving product.");
       console.error("❌ Error:", result.message);
     }
-  } catch (error) {
-    console.error("❌ Submission failed:", error);
+  } catch (err:any) {
+      toast.error("Something went wrong while saving product.");
+  console.error(err);
+    console.error("❌ Submission failed:", err);
   }
 };
 
@@ -235,6 +429,7 @@ for (const pair of formData.entries()) {
       <div className="space-y-2 md:col-span-2">
         <label className="block font-semibold">Description</label>
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-gray-300 p-2 rounded" rows={3} required />
+          <p className="text-sm text-red-500">{descriptionError}</p>
       </div>
 
       <div className="space-y-2 md:col-span-2">
@@ -263,51 +458,165 @@ for (const pair of formData.entries()) {
     <h2 className="text-2xl font-semibold text-gray-700 mb-2">Add Variant</h2>
 
     <div className="grid md:grid-cols-2 gap-4">
-      <div className="space-y-2">
-        <label className="block font-semibold">Color</label>
-        <input type="text" list="color-options" value={currentVariant.color} onChange={(e) => setCurrentVariant({ ...currentVariant, color: e.target.value })} className="w-full border border-gray-300 p-2 rounded" />
-        <datalist id="color-options">
-          {colorOptions.map((color) => (
-            <option key={color.value} value={color.value} />
-          ))}
-        </datalist>
-      </div>
+    <div className="space-y-2">
+  <label className="block font-semibold">Color</label>
+  <input
+    type="text"
+    list="color-options"
+    value={currentVariant.color}
+    onChange={(e) => {
+      const selectedColor = e.target.value;
 
-      <div className="space-y-2">
-        <label className="block font-semibold">Price</label>
-        <input type="number" value={isNaN(currentVariant.price) ? '' : currentVariant.price} onChange={(e) => setCurrentVariant({ ...currentVariant, price: parseFloat(e.target.value) })} className="w-full border border-gray-300 p-2 rounded" />
-      </div>
+      // Check if selected color is already used
+      const isColorUsed = variants.some(
+        (variant) => variant.color.toLowerCase() === selectedColor.toLowerCase()
+      );
 
-      <div className="space-y-2">
-        <label className="block font-semibold">Total Stock</label>
-        <input type="number" className="w-full border border-gray-300 p-2 rounded" value={currentVariant.totalStock || ""} onChange={(e) => setCurrentVariant({ ...currentVariant, totalStock: parseInt(e.target.value) || 0 })} />
-        <p className="text-xs text-gray-500">Remaining stock: {currentVariant.totalStock - currentVariant.sizes.reduce((sum, s) => sum + s.stock, 0)}</p>
-      </div>
+      if (isColorUsed) {
+        toast.error(`Color "${selectedColor}" is already added as a variant.`);
+         setCurrentVariant((prev) => ({ ...prev, color: "" }));
+        return; // Don't set it
+      }
 
-      <div className="space-y-2 md:col-span-2">
-        <label className="block font-semibold">Size Stock</label>
-        <div className="grid grid-cols-3 gap-2">
-          {sizeOptions.map((size) => (
-            <div key={size}>
-              <label className="text-xs font-medium">{size}</label>
-              <input
-                key={currentVariant.sizes.length + "-" + size}
-                type="number"
-                min={0}
-                disabled={addedSizes.includes(size)}
-                onBlur={(e) => handleAddSizeStock(size, parseInt(e.target.value))}
-                placeholder="Stock"
-                className="w-full border p-2 rounded"
-              />
-            </div>
-          ))}
-        </div>
-        {sizeStockError && <p className="text-red-600 text-xs mt-1">{sizeStockError}</p>}
+      // Otherwise set it
+      setCurrentVariant({ ...currentVariant, color: selectedColor });
+    }}
+    className="w-full border border-gray-300 p-2 rounded"
+  />
+  <datalist id="color-options">
+    {colorOptions.map((color) => (
+      <option key={color.value} value={color.value} />
+    ))}
+  </datalist>
+</div>
+
+
+<div className="space-y-2">
+  <label className="block font-semibold">Price</label>
+  <input
+    type="number"
+    value={currentVariant.price === 0 ? '' : currentVariant.price}
+    onChange={(e) => {
+      const value = parseFloat(e.target.value);
+      setCurrentVariant({ ...currentVariant, price: isNaN(value) ? 0 : value });
+    }}
+    className="w-full border border-gray-300 p-2 rounded"
+  />
+  {currentVariant.price <= 0 && (
+    <p className="text-sm text-red-500">Price must be greater than 0</p>
+  )}
+</div>
+
+
+<div className="space-y-2">
+  <label className="block font-semibold">Total Stock</label>
+  <input
+    type="number"
+    className={`w-full border p-2 rounded ${totalStockError ? 'border-red-500' : 'border-gray-300'}`}
+    value={currentVariant.totalStock === 0 ? '' : currentVariant.totalStock}
+    onChange={(e) => {
+      const value = parseInt(e.target.value);
+      if (!isNaN(value)) {
+        handleTotalStockChange(value);
+      } else {
+        handleTotalStockChange(0);
+      }
+    }}
+  />
+  {totalStockError && (
+    <p className="text-sm text-red-500">{totalStockError}</p>
+  )}
+  <p className="text-xs text-gray-500">
+    Remaining stock:{" "}
+    {Math.max(
+      0,
+      currentVariant.totalStock -
+        currentVariant.sizes.reduce((sum, s) => sum + s.stock, 0)
+    )}
+  </p>
+
+
+
+  {currentVariant.sizes.length > 0 && (
+    <button
+      onClick={resetSizeStocks}
+      className="text-xs text-blue-600 underline"
+    >
+      Reset Sizes
+    </button>
+  )}
+</div>
+
+<div className="space-y-2 md:col-span-2">
+  <label className="block font-semibold">Size Stock</label>
+  <div className="grid grid-cols-3 gap-2">
+    {sizeOptions.map((size) => (
+      <div key={size}>
+        <label className="text-xs font-medium">{size}</label>
+       <input
+  key={currentVariant.sizes.length + "-" + size}
+  type="number"
+  min={0}
+  disabled={
+    addedSizes.includes(size) || currentVariant.totalStock <= 0
+  }
+ value={
+  addedSizes.includes(size)
+    ? currentVariant.sizes.find((s) => s.size === size)?.stock ?? ''
+    : tempSizeStocks[size] ?? ''
+}
+
+  onChange={(e) => {
+    // 🔴 prevent input change if size already added
+    if (addedSizes.includes(size)) return;
+
+    const value = e.target.value;
+    setTempSizeStocks((prev) => ({
+      ...prev,
+      [size]: value,
+    }));
+  }}
+  onBlur={(e) => {
+    const value = e.target.value.trim();
+    if (value === '') return;
+
+    const stock = parseInt(value);
+    handleAddSizeStock(size, isNaN(stock) ? 0 : stock);
+  }}
+  placeholder="Stock"
+  className="w-full border p-2 rounded"
+/>
+
       </div>
+    ))}
+  </div>
+  {sizeStockError && (
+    <p className="text-red-600 text-xs mt-1">{sizeStockError}</p>
+  )}
+</div>
+
+
 
       <div className="md:col-span-2 space-y-2">
-        <label className="block font-semibold">Upload Images</label>
-        <input type="file" ref={fileInputRef} multiple onChange={handleImageUpload} />
+       <div className="space-y-2">
+  <label className="block font-semibold">Upload Images</label>
+
+  <div className="relative border border-dashed border-gray-400 p-4 rounded-lg bg-white text-center">
+    <input
+      type="file"
+      accept="image/*"
+      multiple
+      onChange={handleImageUpload}
+      ref={fileInputRef}
+      className="absolute inset-0 opacity-0 cursor-pointer"
+    />
+    <p className="text-sm text-gray-600">
+      Click or drag & drop to upload image(s)
+    </p>
+    <p className="text-xs text-gray-400">Only image files are allowed</p>
+  </div>
+</div>
+
         <div className="flex flex-wrap gap-2 mt-2">
           {currentVariant.images.map((file, idx) => (
             <div key={idx} className="relative group w-20 h-20">
@@ -316,7 +625,21 @@ for (const pair of formData.entries()) {
             </div>
           ))}
         </div>
+        {currentVariant.sizes.length > 0 && (
+  <div className="mt-2 text-sm">
+    <p className="font-semibold">Selected Sizes:</p>
+    <ul className="list-disc list-inside">
+      {currentVariant.sizes.map((s) => (
+        <li key={s.size}>
+          {s.size}: {s.stock} units
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
       </div>
+
 
       <div className="md:col-span-2">
         <button type="button" onClick={handleAddVariant} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
@@ -366,6 +689,12 @@ for (const pair of formData.entries()) {
                   </div>
                 </td>
                 <td className="p-2 border text-center">
+                    {/* <button
+            className="px-2 py-1 text-sm bg-blue-500 text-white rounded"
+            onClick={() => handleEditVariant(index)}
+          >
+            Edit
+            </button> */}
                   <button onClick={() => handleDeleteVariant(index)} className="text-red-500 hover:underline">Delete</button>
                 </td>
               </tr>

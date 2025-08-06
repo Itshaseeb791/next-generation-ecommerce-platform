@@ -110,17 +110,24 @@ variants.push({ _id: new mongoose.Types.ObjectId(),  color, price, totalStock, s
         { status: 400 }
       );
     }
-let normalizedGender = gender.toLowerCase();
-if (normalizedGender === "men") normalizedGender = "male";
-if (normalizedGender === "women") normalizedGender = "female";
+const allowedGenders = ["men", "women", "unisex"];
+const normalizedGender = gender?.toLowerCase();
 
-const allowedGenders = ["male", "female", "unisex"];
 if (!allowedGenders.includes(normalizedGender)) {
   return NextResponse.json(
-    { success: false, error: "Gender must be one of: male, female, unisex." },
+    { success: false, error: `Gender must be one of: ${allowedGenders.join(", ")}` },
     { status: 400 }
   );
 }
+
+
+// const allowedGenders = ["male", "female", "unisex"];
+// if (!allowedGenders.includes(normalizedGender)) {
+//   return NextResponse.json(
+//     { success: false, error: "Gender must be one of: male, female, unisex." },
+//     { status: 400 }
+//   );
+// }
 
     if (!category || typeof category !== "string" || category.trim().length === 0) {
       return NextResponse.json(
@@ -211,36 +218,55 @@ if (!allowedGenders.includes(normalizedGender)) {
       }
     }
 
-    const rootPrice = Math.min(...variants.map((v) => Number(v.price)));
+    // const rootPrice = Math.min(...variants.map((v) => Number(v.price)));
   const baseSlug = slugify(name, { lower: true, strict: true });
 const slug = `${baseSlug}-${Date.now()}`;
+//  const cleanedVariants = variants.map((v: any) => ({
+//       ...v,
+//       _id: new mongoose.Types.ObjectId(v._id), // 🔥 This is critical
+//     }));
 
     const product = new Product({
       name,
       description,
-      price: rootPrice,
       tags,
       variants,
       slug,
       category,
       isActive,
       isFeatured,
-      gender,
+       gender: normalizedGender,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
 
+     console.log("🛠 Product to be saved:", product);
+
     await product.save();
+
+  //  await product.save();
     console.log("✅ Saved Product Variant IDs:", product.variants.map((v: { _id: string }) => v._id));
 
-    return NextResponse.json({ success: true, product }, { status: 201 });
-  } catch (error) {
+    return NextResponse.json({
+      success: true,
+      message: "✅ Product added successfully.",
+    });
+  }  catch (error: any) {
+    console.error("❌ Error saving product:", error);
+
+    // ✅ Better error message for validation issues
     const errorMessage =
-      error instanceof Error ? error.message : "Unknown error occurred";
-    console.error("❌ Error saving product:", errorMessage);
+      error?.errors
+        ? Object.values(error.errors)
+            .map((e: any) => e.message)
+            .join(", ")
+        : error.message || "Unknown error occurred";
+
     return NextResponse.json(
-      { success: false, error: "Internal server error. Failed to save product." },
-      { status: 500 }
+      {
+        success: false,
+        error: `❌ Failed to save product: ${errorMessage}`,
+      },
+      { status: 400 }
     );
-  }
-}
+  }}
