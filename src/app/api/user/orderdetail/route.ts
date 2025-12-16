@@ -38,8 +38,10 @@ export async function GET(request: NextRequest) {
       if (!orders || orders.length === 0) {
       return NextResponse.json({ success: true, orders: [] }, { status: 200 });
     }
+    console.log("order",orders)
 
     // ✅ Optionally format the response
+
     const formattedOrders = orders.map((order: any) => ({
       _id: order._id,
       createdAt: order.createdAt,
@@ -52,14 +54,18 @@ export async function GET(request: NextRequest) {
         name: item.name,
         size: item.size,
         quantity: item.quantity,
-        price: item.price,
+         
+ 
+        price: item.originalPrice,
         image: item.image,
+         discountedPrice:item. discountedPrice,
+         appliedPromotions:item.appliedPromotions,
         color: item.color, // if available
         variantId: item.variantId,
         productId: item.productId,
       })),
     }));
- console.log("formatedorders",formattedOrders)
+//  console.log("formatedorders",formattedOrders)
     return NextResponse.json(
       {
         success: true,

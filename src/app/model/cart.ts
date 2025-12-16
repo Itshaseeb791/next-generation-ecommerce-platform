@@ -7,7 +7,9 @@ const cartItemSchema = new Schema({
   variantId: { type: Schema.Types.ObjectId, required: true },
   size: { type: String, required: true },
   quantity: { type: Number, required: true },
-  price: { type: Number, required: true },
+  originalPrice: { type: Number, required: true },
+  discountedPrice: { type: Number, required: true },
+  appliedPromotions: [{ type: String }],
   name: { type: String, required: true },
   image: { type: String, required: true },
 });

@@ -8,7 +8,9 @@ export type CartItem = {
   variantId: string;
   size: string;
   quantity: number;
-  price: number;
+   originalPrice: number;
+    discountedPrice:number;
+     appliedPromotions:string[];
   name :string,
   image: string;
   product?: {

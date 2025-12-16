@@ -1,112 +1,123 @@
 "use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useRouter } from 'next/navigation';
-import  { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-
-const Layout = ({ children }: { children: React.ReactNode }) => {
+const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
-    const [showLogout, setShowLogout] = useState(false);
-    const logouts = async () => {
-      try {
-        const res = await fetch('/api/auth/logout', {
-          method: 'GET',
-          credentials: 'include',
-        });
-  
-        if (!res.ok) {
-          const errorData = await res.json();
-          throw new Error(errorData.error || 'Logout failed');
+  const [collapsed, setCollapsed] = useState(false);
+
+  const logouts = async () => {
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "GET",
+        credentials: "include",
+      });
+
+      if (!res.ok) throw new Error("Logout failed");
+
+      toast.success("Logged out successfully");
+      router.push("/login");
+    } catch (err: any) {
+      toast.error(err.message || "Logout failed");
+    }
+  };
+
+  const navItem = (href: string, label: string) => (
+    <Link
+      href={href}
+      className={`
+        flex items-center gap-3 px-3 py-2 rounded-md text-sm
+        transition-all duration-200
+        ${
+          pathname === href
+            ? "bg-gray-700 text-white"
+            : "text-gray-300 hover:bg-gray-700"
         }
-  
-        toast.success('Logged out successfully');
-        router.push('/login');
-      } catch (err: any) {
-        toast.error(err.message || 'Logout failed');
-      }
-    };
-  
+      `}
+    >
+      <span
+        className={`
+          transition-opacity duration-200
+          ${collapsed ? "opacity-0 w-0 overflow-hidden" : "opacity-100"}
+        `}
+      >
+        {label}
+      </span>
+    </Link>
+  );
 
   return (
-    <div className="flex min-h-screen">
-   
-       {/* <header className="mb-6 border-b pb-2 flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-800">Welcome</h1>
-          <div
-            className="relative inline-block"
-            onMouseEnter={() => setShowLogout(true)}
-            onMouseLeave={() => setShowLogout(false)}
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
+      <aside
+        className={`
+          fixed top-0 left-0 z-40 h-full bg-black text-white
+          transition-all duration-300 ease-in-out
+          ${collapsed ? "w-16" : "w-56"}
+        `}
+      >
+        {/* Toggle Button */}
+       <button
+  onClick={() => setCollapsed(!collapsed)}
+  className="absolute -right-4 top-1/2 transform -translate-y-1/2
+    bg-blue-600 hover:bg-blue-700 text-white
+    w-10 h-10 rounded-full flex items-center justify-center
+    shadow-lg transition-all duration-300"
+>
+  <span
+    className={`text-xl font-bold transition-transform duration-300 ${
+      collapsed ? "rotate-180" : ""
+    }`}
+  >
+    ‹
+  </span>
+</button>
+
+        {/* Logo */}
+        <div className="px-4 py-5 text-lg font-bold border-b border-gray-700">
+          {collapsed ? "A" : "Admin"}
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex flex-col gap-2 p-3">
+          {navItem("/admin/dashboard", "Dashboard")}
+          {navItem("/admin/usermanagment", "User Management")}
+          {navItem("/admin/product", "Products")}
+          {navItem("/admin/order", "Orders")}
+          {navItem("/admin/coupon", "Coupons")}
+          {navItem("/admin/promotion", "Promotions")}
+        </nav>
+
+        {/* Logout */}
+        <div className="absolute bottom-4 w-full px-3">
+          <button
+            onClick={logouts}
+            className="w-full bg-red-600 hover:bg-red-700
+            text-white text-sm py-2 rounded-md transition"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="48"
-              height="48"
-              fill="currentColor"
-              className="bi bi-person-circle"
-              viewBox="0 0 16 16"
-            >
-              <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-              <path
-                fillRule="evenodd"
-                d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
-              />
-            </svg>
-            {showLogout && (
-              <div className="absolute left-1/2 transform -translate-x-1/2 top-full mt-0 bg-white rounded-lg shadow-lg w-25">
-                <ul className="text-gray-700 font-medium">
-                  <li>
-                    <button
-                      onClick={logouts}
-                      className="w-25 text-left px-4 py-2 mt-0 hover:bg-gray-100 rounded-tl-lg rounded-tr-lg font-bold"
-                    >
-                      Log Out
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
-        </header> */}
-      <aside className="fixed top-0 left-0 z-40 h-full bg-black text-white w-20 sm:w-26 md:w-24 lg:w-44">
-        <div className="flex flex-col p-4 space-y-2">
-          <Link
-            href="/admin/dashboard"
-            className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/dashboard" ? "bg-gray-700" : ""}`}
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/admin/usermanagment"
-            className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/usermanagment" ? "bg-gray-700" : ""}`}
-          >
-            User Management
-          </Link>
-          <Link
-            href="/admin/product"
-            className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/product" ? "bg-gray-700" : ""}`}
-          >
-            Products
-          </Link>
-           <Link
-            href="/admin/order"
-            className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/order" ? "bg-gray-700" : ""}`}
-          >
-            Order Managment
-          </Link>
+            {collapsed ? "⎋" : "Logout"}
+          </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 overflow-auto">
+      <main
+        className={`
+          flex-1 p-6
+          transition-all duration-300 ease-in-out
+          ${collapsed ? "ml-16" : "ml-56"}
+        `}
+      >
         {children}
+        <ToastContainer />
       </main>
     </div>
   );
 };
 
-export default Layout;
+export default AdminLayout;

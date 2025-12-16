@@ -229,7 +229,8 @@ return (
             {/* <p className="text-sm">: {order.userId}</p> */}
             <p className="text-sm">User: {order.userId}</p>
             <p className="text-sm">Status: {order.status}</p>
-            <p className="text-sm">Total: ${order.totalAmount.toFixed(2)}</p>
+            <p className="text-sm">Total: ${(order.totalAmount ?? 0).toFixed(2)}
+</p>
             <p className="text-xs text-gray-400">
               {new Date(order.createdAt).toLocaleString()}
             </p>
@@ -379,12 +380,14 @@ setOrders((prevOrders) =>
                         Color: {item.color}, Size: {item.size}
                       </p>
                       <p className="text-sm">
-                        Price: ${item.price.toFixed(2)} × {item.quantity}
+                        Price: ${(item.price ?? 0).toFixed(2)}
+ × {item.quantity}
                       </p>
 
                     </div>
                     <div className="font-bold">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      ${((item.price ?? 0) * (item.quantity ?? 0)).toFixed(2)}
+
                     </div>
                   </div>
                 ))}

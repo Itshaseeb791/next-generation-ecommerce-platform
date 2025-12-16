@@ -1,43 +1,20 @@
-"use client"
-import React from 'react'
-import Link from 'next/link'
 
-import { usePathname } from 'next/navigation';
-const page = () => {
-    const pathname=usePathname()
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function Page() {
+  const router = useRouter();
+
+  useEffect(() => {
+    // Redirect to the dashboard page
+    router.push("/admin/dashboard");
+  }, [router]);
+
   return (
-    <div>
-             <aside className="fixed top-0 left-0 z-40 h-full bg-black text-white w-20 sm:w-26 md:w-24 lg:w-44">
-      <div className="flex flex-col p-4 space-y-2">
-        <Link
-          href="/admin/dashboard"
-          className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/dashboard" ? "bg-gray-700" : ""}`}
-        >
-          Dashboard
-        </Link>
-        <Link
-          href="/admin/usermanagment"
-          className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin" ? "bg-gray-700" : ""}`}
-        >
-          User Management
-        </Link>
-        <Link
-          href="/admin/product"
-          className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin" ? "bg-gray-700" : ""}`}
-        >
-          Products
-        </Link>
-
-          <Link
-                    href="/admin/order"
-                    className={`hover:bg-gray-700 p-2 rounded ${pathname === "/admin/order" ? "bg-gray-700" : ""}`}
-                  >
-                    Order Managment
-                  </Link>
-      </div>
-    </aside>
+    <div className="flex items-center justify-center h-screen bg-gray-50">
+      <p className="text-gray-500 text-lg">Loading...</p>
     </div>
-  )
+  );
 }
-
-export default page

@@ -12,7 +12,8 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     pathname.startsWith('/product') ||
     pathname.startsWith('/category')||
      pathname.startsWith('/cart')||
-          pathname.startsWith('/user');
+          pathname.startsWith('/user')||
+          pathname.startsWith('/checkOut');
 
   return (
     <>

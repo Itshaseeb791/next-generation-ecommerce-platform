@@ -14,7 +14,9 @@ interface CartItem {
   size: string;
   quantity: number;
   name?: string;
-  price?: number;
+  originalPrice: number;
+    discountedPrice:number;
+     appliedPromotions:string[];
   image?: string;
 }
 
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
   const userId = await getUserDate(token);
   if (!userId) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
 
-  const { productId, variantId, size, quantity, name, image, price }: CartItem = await req.json();
+  const { productId, variantId, size, quantity, name, image, originalPrice,discountedPrice,appliedPromotions}: CartItem = await req.json();
 
   let cart = await Cart.findOne({ userId });
 
@@ -47,7 +49,9 @@ export async function POST(req: NextRequest) {
           variantId,
           size,
           quantity,
-          price,
+          originalPrice,
+          discountedPrice,
+          appliedPromotions,
           name,
           image,
         },
@@ -73,7 +77,9 @@ export async function POST(req: NextRequest) {
         variantId,
         size,
         quantity,
-        price,
+        originalPrice,
+        discountedPrice,
+        appliedPromotions,
         name,
         image,
       });

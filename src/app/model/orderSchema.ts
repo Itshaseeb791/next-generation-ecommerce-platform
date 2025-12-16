@@ -1,13 +1,15 @@
 import mongoose from "mongoose";
 
 const OrderItemSchema = new mongoose.Schema({
-      userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+      // userId: { type: mongoose.Schema.Types.ObjectId, required: true },
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
   variantId: { type: mongoose.Schema.Types.ObjectId, required: true },
   name: { type: String, required: true },
   size: { type: String, required: true },
   quantity: { type: Number, required: true },
-  price: { type: Number, required: true },
+  originalPrice: { type: Number, required: true },
+  discountedPrice: { type: Number, required: true },
+  appliedPromotions: [{ type: String }],
   image: { type: String },
 });
 
@@ -25,7 +27,7 @@ const AddressSchema = new mongoose.Schema({
 
 const OrderSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    userId : { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     items: [OrderItemSchema],
     shippingAddress: AddressSchema,
     paymentType: { type: String, enum: ['COD', 'FREE'], default: 'COD' },
@@ -35,6 +37,7 @@ const OrderSchema = new mongoose.Schema(
       default: 'Pending',
     },
     totalAmount: { type: Number, required: true },
+    totalSavings: { type: Number, required: true },
   },
   { timestamps: true }
 );

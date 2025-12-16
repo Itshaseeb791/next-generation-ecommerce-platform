@@ -11,6 +11,7 @@ const CartPage: React.FC = () => {
 
   const router = useRouter();
 const [selectedCartItems, setSelectedCartItems] = useState<CartItem[]>([]); 
+const [disabledButtons, setDisabledButtons] = useState<{ [key: string]: boolean }>({});
   useEffect(() => {
     fetchCart(); // ✅ Fetch from localStorage or DB
   }, []);
@@ -28,7 +29,10 @@ const toggleSelectedItem = (item: CartItem) => {
 };
 
 
+
   const handlecheckout=()=>{
+    console.log(cartItems)
+
        if (selectedItems.length === 0) {
       alert("Please select at least one item to checkout.");
       return;
@@ -36,27 +40,39 @@ const toggleSelectedItem = (item: CartItem) => {
     console.log(selectedItems)
     //  localStorage.setItem('checkoutItem', JSON.stringify(checkoutItem));
 
-      const checkoutItems = selectedItems.map((item) => ({
-    productId: item.productId,
-    variantId: item.variantId,
-    size: item.size,
-    quantity: item.quantity,
-    name: item.name,
-    price: item.price,
-    image: item.image,
-  }));
+  const checkoutItems = selectedItems.map((item) => ({
+  productId: item.productId,
+  variantId: item.variantId,
+  size: item.size,
+  quantity: item.quantity,
+  name: item.name,
+  originalPrice: item.originalPrice,
+  discountedPrice: item.discountedPrice,
+  appliedPromotions: item.appliedPromotions,
+  image: item.image,
+}));
+
 console.log("checkout cart items ", checkoutItems)
   // Save to localStorage
   localStorage.setItem('checkoutItem', JSON.stringify(checkoutItems));
+  const pageData = {
+  url: window.location.href, // e.g., "https://example.com/product/abc123"
+  timestamp: Date.now()
+};
+sessionStorage.setItem("prevPage", JSON.stringify(pageData));
     // localStorage.setItem("checkoutItem", JSON.stringify(selectedItems));
     router.push('/checkOut');
 
   }
 
-   const total = selectedItems.reduce((sum, item) => {
-    const price = item.price || 0;
-    return sum + item.quantity * price;
-  }, 0);
+  const total = selectedItems.reduce(
+  (sum, item) => sum + item.quantity * item.discountedPrice,
+  0
+);
+const totalSavings = selectedItems.reduce(
+  (sum, item) => sum + Math.max(0, (item.originalPrice - item.discountedPrice) * item.quantity),
+  0
+);
 
   return (
     <div className="p-6 max-w-4xl mx-auto"> {/* ✅ Updated Style */}
@@ -90,9 +106,28 @@ console.log("checkout cart items ", checkoutItems)
   className="rounded object-cover"
 />
               <div>
-                <p className="font-medium">{item.product?.name || 'Unnamed Product'}</p>
+                <p className="font-medium">{item?.name || 'Unnamed Product'}</p>
                 <p className="text-sm text-gray-600">Size: {item.size} | Qty: {item.quantity}</p>
-                <p className="text-sm text-gray-600">Price: Rs. {item.price?.toLocaleString()}</p>
+               {item.discountedPrice < item.originalPrice ? (
+  <p className="text-sm">
+    <span className="line-through text-gray-400 mr-2">
+      Rs. {(item.originalPrice ?? 0).toLocaleString()}
+    </span>
+    <span className="text-green-600 font-medium">
+      Rs. {(item.discountedPrice?? 0).toLocaleString()}
+    </span>
+  </p>
+) : (
+  <p className="text-sm">Rs. {(item.originalPrice??0).toLocaleString()}</p>
+)}
+
+{/* ✅ Show applied promotions */}
+{item.appliedPromotions?.length > 0 && (
+  <p className="text-xs text-blue-600">
+    Promotions: {item.appliedPromotions.join(", ")}
+  </p>
+)}
+
               </div>
             </div>
 
@@ -117,22 +152,32 @@ console.log("checkout cart items ", checkoutItems)
                 -
               </button>
                 </div>
-              <button
-                className="px-2 py-1 bg-red-500 text-white"
-                onClick={() => removeItem(item)}
-              >
-                Remove
-              </button>
+         <button
+  disabled={!!disabledButtons[`${item._id}-${item.size}`]}
+  className={`px-2 py-1 bg-red-500 text-white rounded transition
+    ${disabledButtons[`${item._id}-${item.size}`] ? "opacity-50 cursor-not-allowed" : "hover:bg-red-600"}`}
+  onClick={() => {
+    setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: true }));
+    removeItem(item).finally(() => {
+      // re-enable if needed
+      setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: false }));
+    });
+  }}
+>
+  {disabledButtons[`${item._id}-${item.size}`] ? "Removing..." : "Remove"}
+</button>
+
             {/* </div> */}
           </div>
         ))
       )}
       {/* Total */}
       <div className="mt-6 font-semibold text-lg">
-        Total: Rs. {total.toLocaleString()}
+        Total: Rs. {(total?? 0).toLocaleString()}
       </div>
       <div className='mt-4'>
         <button
+        // disabled={isDisabled}
         onClick={handlecheckout}
         className='bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition'
         disabled={cartItems.length==0}
