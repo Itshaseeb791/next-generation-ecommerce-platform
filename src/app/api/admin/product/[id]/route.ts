@@ -6,12 +6,12 @@ import { getUserDate } from "@/helper/getUserData";
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } } // destructure params directly
+  { params }: { params: Promise<{ id: string }> }
 ) {
   await dbConnect();
 
   try {
-   const cookieStore =await cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value || "";
 
     if (!token) {
@@ -30,7 +30,14 @@ export async function DELETE(
       );
     }
 
-    const { id } = params; // ✅ directly destructure
+    const { id } = await params;
+
+    if (!id) {
+      return NextResponse.json(
+        { message: "Product ID is required", success: false },
+        { status: 400 }
+      );
+    }
 
     const product = await Product.findById(id);
 
@@ -47,6 +54,7 @@ export async function DELETE(
       { message: "Product deleted successfully", success: true },
       { status: 200 }
     );
+
   } catch (err: any) {
     console.error(err);
     return NextResponse.json(

@@ -7,8 +7,8 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'
 
 export const metadata = {
-  title: 'Your Site',
-  description: 'Your Description',
+  title: 'Wear X',
+  description: 'Best choice for gym sports',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

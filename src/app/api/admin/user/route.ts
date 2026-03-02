@@ -2,124 +2,107 @@
 export const runtime = "nodejs";
 import User from '../../../model/User';
 import connectDB from "../../../lib/dbconnect";
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { getUserDate } from "../../../../helper/getUserData";
 
+// DELETE User
 export async function DELETE(
-  req: Request,
-  { params }: { params: { id: string } }
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const cookieStore =await cookies();
-    const token = cookieStore.get("token")?.value || "";
+    const { id } = await params;
+    if (!id) return NextResponse.json({ message: "User ID is required" }, { status: 400 });
 
-    if (!token) {
-      return NextResponse.json({ message: "Token does not exist" }, { status: 401 });
-    }
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value || "";
+    if (!token) return NextResponse.json({ message: "Token does not exist" }, { status: 401 });
 
     await connectDB();
-    console.log("Connected to DB");
 
-    const decoded = getUserDate(token);
+    const decoded = await getUserDate(token);
+    if (!decoded) return NextResponse.json({ message: "Invalid token" }, { status: 401 });
 
-    if (!decoded ) {
-      return NextResponse.json({ message: "Invalid token" }, { status: 401 });
-    }
-
-    console.log("Deleting user with ID:", params.id);
-
-    const userDel = await User.findByIdAndDelete(params.id);
-
-    if (!userDel) {
-      console.log("No user found for deletion");
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
+    const userDel = await User.findByIdAndDelete(id);
+    if (!userDel) return NextResponse.json({ message: "User not found" }, { status: 404 });
 
     return NextResponse.json({ message: "User deleted successfully" }, { status: 200 });
-
   } catch (error: any) {
-    console.error("Server error:", error.message);
-    return NextResponse.json(
-      { message: "Server Error", error: error.message },
-      { status: 500 }
-    );
+    console.error("DELETE User Error:", error);
+    return NextResponse.json({ message: "Server Error", error: error.message }, { status: 500 });
   }
 }
 
+// GET User
 export async function GET(
-  req: Request,
-  { params }: { params: { id: string } }
-){
-  const cookieStore=await cookies();
-  const token=cookieStore.get("token")?.value||""
-  if(!token){
-    return NextResponse.json({message:"No token Exist"
-    },{status:401})
-  }
-  const decoded=await getUserDate(token)
-  if(!decoded){
-    return NextResponse.json({message:"invalid token"},{status:401})
-  }
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
-    // Fetch the user from the database
-    await connectDB()
-    const {id}=params
-    const user = await User.findById(id).select("-password");
+    const { id } = await params;
+    if (!id) return NextResponse.json({ message: "User ID is required" }, { status: 400 });
 
-    if (!user) {
-      return NextResponse.json({ message: 'User not found' }, { status: 404 });
-    }
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value || "";
+    if (!token) return NextResponse.json({ message: "No token exists" }, { status: 401 });
+
+    const decoded = await getUserDate(token);
+    if (!decoded) return NextResponse.json({ message: "Invalid token" }, { status: 401 });
+
+    await connectDB();
+    const user = await User.findById(id).select("-password");
+    if (!user) return NextResponse.json({ message: "User not found" }, { status: 404 });
 
     return NextResponse.json(user, { status: 200 });
-
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: 'An error occurred while fetching user' }, { status: 500 });
+  } catch (error: any) {
+    console.error("GET User Error:", error);
+    return NextResponse.json({ message: "Server error", error: error.message }, { status: 500 });
   }
 }
 
-
+// UPDATE User
 export async function PUT(
-  req: Request,
-  { params }: { params: { id: string } }
-){
-  const cookieStore=await cookies();
-  const token=cookieStore.get("token")?.value||""
-  if(!token){
-    return NextResponse.json({message:"No token Exist"
-    },{status:401})
-  }
-  const decoded=await getUserDate(token)
-  if(!decoded){
-    return NextResponse.json({message:"invalid token"},{status:401})
-  }
-  const currentadmin=await User.findById(decoded).select("-password")
- 
-  try{
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
     const { id } = await params;
+    if (!id) return NextResponse.json({ message: "User ID is required" }, { status: 400 });
+
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value || "";
+    if (!token) return NextResponse.json({ message: "No token exists" }, { status: 401 });
+
+    const decoded = await getUserDate(token);
+    if (!decoded) return NextResponse.json({ message: "Invalid token" }, { status: 401 });
+
     await connectDB();
-  const {firstname,lastname,role,isActive,email}=await req.json()
-  if(currentadmin.email==email){
-    return NextResponse.json({message:"You are not authorized to perform this action"},{status:300})
+
+    const currentAdmin = await User.findById(decoded.id).select("-password");
+    const { firstname, lastname, role, isActive, email } = await req.json();
+
+    if (currentAdmin.email === email) {
+      return NextResponse.json(
+        { message: "You are not authorized to perform this action" },
+        { status: 403 }
+      );
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      id,
+      { firstname, lastname, role, isActive },
+      { new: true }
+    );
+
+    if (!updatedUser) return NextResponse.json({ message: "User not found" }, { status: 404 });
+
+    return NextResponse.json(
+      { message: "User updated successfully", user: updatedUser },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    console.error("PUT User Error:", error);
+    return NextResponse.json({ message: "Failed to update user", error: error.message }, { status: 500 });
   }
-  const updatedUser=await User.findByIdAndUpdate(id,{firstname,lastname,role,isActive},{new:true})
-  console.log("Updating role to:", role);
-  if (!updatedUser) {
-    return NextResponse.json({ message: "User not found" }, { status: 404 });
-  }
-
-  return NextResponse.json(
-    { message: "User updated successfully", user: updatedUser },
-    { status: 200 }
-  );
-} catch (error:any) {
-  console.error("Update error:", error);
-  return NextResponse.json(
-    { message: "Failed to update user" },
-    { status: 500 }
-  );
-}
-
-
 }

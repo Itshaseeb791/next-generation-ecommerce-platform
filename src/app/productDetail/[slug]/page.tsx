@@ -1,32 +1,83 @@
-import { getProductBySlug } from '../../lib/productService';
-import { notFound } from 'next/navigation';
-import { ProductData } from '../../model/productType';
+// // app/productDetail/[slug]/page.tsx
+// import { notFound } from 'next/navigation';
+// import { getProductBySlug } from '../../lib/productService';
+// import { getActivePromotions } from "../../lib/promotionService";
+// import { getDiscountedVariants } from "../../lib/PromotionUtils";
+// import ProductDetailClient from '../../components/ProductDetailClient';
+// import { ProductData } from '../../model/productType';
+// import { Promotion } from '../../types/promotiontype';
+
+// type PageProps = {
+//   params: { slug: string };
+// };
+
+// export default async function ProductDetailPage({ params }: PageProps) {
+//   // ✅ Use the plain param value
+//   const { slug } = params;
+
+//   const productRaw: ProductData | null = await getProductBySlug(slug);
+//   if (!productRaw) return notFound();
+
+//   const promotionsRaw: Promotion[] = await getActivePromotions();
+
+//   const discountedVariants = getDiscountedVariants(productRaw, promotionsRaw);
+
+//   return (
+//     <ProductDetailClient
+//       product={productRaw}
+//       promotions={promotionsRaw}
+//       discountedVariants={discountedVariants}
+//     />
+//   );
+// }
+
+
+import { notFound } from "next/navigation";
+import {
+  getProductBySlug,
+  getRelatedProducts,
+} from "../../lib/productService";
 import { getActivePromotions } from "../../lib/promotionService";
-import ProductDetailClient from '../../components/ProductDetailClient';
-import NavBar from '../../components/NavBar';
 import { getDiscountedVariants } from "../../lib/PromotionUtils";
-import { Promotion } from '../../types/promotiontype';
-// app/productDetail/[slug]/page.tsx
+import ProductDetailClient from "../../components/ProductDetailClient";
+import type { ProductData } from "../../model/productType";
+import type { Promotion } from "../../types/promotiontype";
 
+type PageProps = {
+  params: {
+    slug: string;
+  };
+};
 
-export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
-   const productRaw: ProductData | null = await getProductBySlug(params.slug);
+export default async function ProductDetailPage({
+  params,
+}: PageProps) {
+  const { slug } = params;
+
+  const productRaw: ProductData | null =
+    await getProductBySlug(slug);
+
   if (!productRaw) return notFound();
 
-  const promotionsRaw = await getActivePromotions();
+  const promotionsRaw: Promotion[] =
+    await getActivePromotions();
 
-  // 🔹 Quick serialization
-  const product: ProductData = JSON.parse(JSON.stringify(productRaw));
-  const promotions: Promotion[] = JSON.parse(JSON.stringify(promotionsRaw));;
-  // Apply the same discount logic from listing page
-  const discountedVariants = getDiscountedVariants(product, promotions);
-console.log("discounted " ,discountedVariants)
-console.log("promotions" , promotions)
+  const discountedVariants = getDiscountedVariants(
+    productRaw,
+    promotionsRaw
+  );
+
+  const relatedProducts: ProductData[] =
+    await getRelatedProducts(productRaw.tags, productRaw._id);
+
+    console.log("related project",relatedProducts)
+
   return (
-    <ProductDetailClient 
-      product={product} 
-      promotions={promotions} 
-      discountedVariants={discountedVariants} // 👈 send discounted variants directly
+    <ProductDetailClient
+      product={productRaw}
+      promotions={promotionsRaw}
+      discountedVariants={discountedVariants}
+      relatedProducts={relatedProducts}
     />
   );
 }

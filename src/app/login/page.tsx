@@ -84,65 +84,106 @@ const Page: React.FC = () => {
   }, [searchParams]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white p-8 rounded shadow">
-        <h2 className="text-2xl font-bold mb-6 text-center">
-          {loading ? "Loading..." : "Login"}
-        </h2>
-
-        <form className="space-y-4" onSubmit={handle}>
-           <div>
-                <label className="text-slate-800 text-sm font-medium mb-2 block">Email</label>
-                <div className="relative flex items-center">
-                  <input name="username" type="text" required className="w-full text-slate-800 text-sm border border-slate-300 px-4 py-3 rounded-md outline-blue-600" placeholder="Enter user name" value={user.email}
-              onChange={(e) => setUser({ ...user, email: e.target.value })}/>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="#bbb" stroke="#bbb" className="w-4 h-4 absolute right-4" viewBox="0 0 24 24">
-                    <circle cx="10" cy="7" r="6" data-original="#000000"></circle>
-                    <path d="M14 15H6a5 5 0 0 0-5 5 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 5 5 0 0 0-5-5zm8-4h-2.59l.3-.29a1 1 0 0 0-1.42-1.42l-2 2a1 1 0 0 0 0 1.42l2 2a1 1 0 0 0 1.42 0 1 1 0 0 0 0-1.42l-.3-.29H22a1 1 0 0 0 0-2z" data-original="#000000"></path>
-                  </svg>
-                </div>
-              </div>
-         
- <div>
-                 <label className="text-slate-800 text-sm font-medium mb-2 block">Password</label>
-      <div className="relative flex items-center">
-        <input
-          name="password"
-          type={showPassword ? "text" : "password"} 
-          required
-          className="w-full text-slate-800 text-sm border border-slate-300 px-4 py-3 rounded-md outline-blue-600"
-          placeholder="Enter password"
-          value={user.password}
-          onChange={(e) => setUser({ ...user, password: e.target.value })}
+    <div className="min-h-screen flex bg-gray-100">
+      {/* Left Image Section */}
+      <div className="hidden md:flex w-1/2 relative">
+        <img
+          src="https://images.unsplash.com/photo-1557804506-669a67965ba0"
+          alt="Login"
+          className="object-cover w-full h-full"
         />
-
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="#bbb"
-          stroke="#bbb"
-          className="w-4 h-4 absolute right-4 cursor-pointer"
-          viewBox="0 0 128 128"
-          onClick={() => setShowPassword(!showPassword)}
-        >
-          <path
-            d="M64 104C22.127 104 1.367 67.496.504 65.943a4 4 0 0 1 0-3.887C1.367 60.504 22.127 24 64 24s62.633 36.504 63.496 38.057a4 4 0 0 1 0 3.887C126.633 67.496 105.873 104 64 104zM8.707 63.994C13.465 71.205 32.146 96 64 96c31.955 0 50.553-24.775 55.293-31.994C114.535 56.795 95.854 32 64 32 32.045 32 13.447 56.775 8.707 63.994zM64 88c-13.234 0-24-10.766-24-24s10.766-24 24-24 24 10.766 24 24-10.766 24-24 24zm0-40c-8.822 0-16 7.178-16 16s7.178 16 16 16 16-7.178 16-16-7.178-16-16-16z"
-            data-original="#000000"
-          ></path>
-        </svg>
+        <div className="absolute inset-0 bg-black/50 flex flex-col justify-center items-center text-white p-10">
+          <h1 className="text-4xl font-bold mb-4">Welcome Back 👋</h1>
+          <p className="text-lg text-center max-w-md">
+            Login to continue accessing your dashboard and features.
+          </p>
+        </div>
       </div>
-              </div>
-         
-              <p className="text-right text-sm mt-1">
-  <Link href="/forgotpassword" className="text-blue-600 hover:underline font-semibold">
-    Forgot Password?
-  </Link>
-</p>
 
-          <div className="pt-4">
+      {/* Right Form Section */}
+      <div className="flex w-full md:w-1/2 items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md bg-white p-10 rounded-2xl shadow-xl">
+          <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">
+            {loading ? "Loading..." : "Login"}
+          </h2>
+
+          <form className="space-y-6" onSubmit={handle}>
+            {/* Email */}
+            <div>
+              <label className="text-gray-700 text-sm font-medium mb-2 block">
+                Email
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Enter your email"
+                value={user.email}
+                onChange={(e) =>
+                  setUser({ ...user, email: e.target.value })
+                }
+                className="w-full border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-3 outline-none transition"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="text-gray-700 text-sm font-medium mb-2 block">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  placeholder="Enter your password"
+                  value={user.password}
+                  onChange={(e) =>
+                    setUser({ ...user, password: e.target.value })
+                  }
+                  className="w-full border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-3 pr-12 outline-none transition"
+                />
+
+                {/* Toggle Password */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-5 0-9-4-9-7 0-1.38.7-2.74 1.94-3.94M6.53 6.53A9.953 9.953 0 0112 5c5 0 9 4 9 7 0 1.38-.7 2.74-1.94 3.94M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  ) : (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  )}
+                </svg>
+              </div>
+
+              <p className="text-right text-sm mt-2">
+                <Link
+                  href="/forgotpassword"
+                  className="text-blue-600 hover:underline font-medium"
+                >
+                  Forgot Password?
+                </Link>
+              </p>
+            </div>
+
+            {/* Submit */}
             <button
               type="submit"
               disabled={buttonDisabled || loading}
-              className={`w-full py-2 rounded-md transition text-white ${
+              className={`w-full py-3 rounded-lg text-white font-semibold transition ${
                 buttonDisabled || loading
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-blue-600 hover:bg-blue-700"
@@ -152,26 +193,30 @@ const Page: React.FC = () => {
             </button>
 
             {error && (
-              <p className="text-red-600 text-sm text-center mt-2">{error}</p>
+              <p className="text-red-600 text-sm text-center mt-2">
+                {error}
+              </p>
             )}
             {success && (
-              <p className="text-green-600 text-sm text-center mt-2">{success}</p>
+              <p className="text-green-600 text-sm text-center mt-2">
+                {success}
+              </p>
             )}
-          </div>
-        </form>
-  
+          </form>
 
+          {message && (
+            <p className="text-green-600 text-sm text-center mt-4">
+              {message}
+            </p>
+          )}
 
-        {message && (
-          <p className="text-green-600 text-sm text-center mt-2">{message}</p>
-        )}
-
-        <p className="text-center text-sm mt-4">
-          Don’t have an account?{" "}
-          <Link href="/signup" className="text-blue-600 hover:underline">
-            Sign Up
-          </Link>
-        </p>
+          <p className="text-center text-sm mt-6 text-gray-600">
+            Don’t have an account?{" "}
+            <Link href="/signup" className="text-blue-600 hover:underline">
+              Sign Up
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -150,52 +150,58 @@ export async function POST(req: Request) {
 
 
 
-export async function GET(req:NextRequest, {params }: {params :{id :string}}) {
+export async function GET(req: NextRequest) {
+  try {
+    await dbConnect();
 
-    try{
-        await dbConnect()
-          const  cookieStore= await cookies()
-   const token = await cookieStore.get("token")?.value||"";
-   if(!token){
-    return NextResponse.json(
+    const cookieStore =await cookies();
+    const token = cookieStore.get("token")?.value || "";
+
+    if (!token) {
+      return NextResponse.json(
         { status: false, message: "unauthorized" },
         { status: 401 }
+      );
+    }
 
-    )
-   }
-   const decoded = await getUserDate(token);
-   if(!decoded){
-    return new Response(JSON.stringify({ message: "Invalid token" }), {
-        status: 401
-    })
-   }
-        const { searchParams } = new URL(req.url);
+    const decoded = await getUserDate(token);
+    if (!decoded) {
+      return NextResponse.json(
+        { message: "Invalid token" },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get("page") || "1", 10);
     const limit = parseInt(searchParams.get("limit") || "10", 10);
-    
-    if(page<1 || limit<1) {
-        return NextResponse.json({ success: false, message: "Invalid page or limit" }, {status:400})
-    }
-     const skip = (page - 1) * limit;
-     const [coupons,total]=await Promise.all([
-        Coupon.find().skip(skip).limit(limit).sort({createdAt: -1}),
-        Coupon.countDocuments()
-     ])
-if(!coupons){
-    return NextResponse.json({ success: false, message: "No coupons found" }, {status
-        :404})
-}
 
-        return NextResponse.json({
+    if (page < 1 || limit < 1) {
+      return NextResponse.json(
+        { success: false, message: "Invalid page or limit" },
+        { status: 400 }
+      );
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [coupons, total] = await Promise.all([
+      Coupon.find().skip(skip).limit(limit).sort({ createdAt: -1 }),
+      Coupon.countDocuments(),
+    ]);
+
+    return NextResponse.json({
       coupons,
       totalPages: Math.ceil(total / limit),
       currentPage: page,
       totalCoupons: total,
     });
-    }
-    catch(err:any){
-        console.error(err)
-        return NextResponse.json({success:false,message:"Server error"},{status:500})
-    }
-    
+
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 }
+    );
+  }
 }

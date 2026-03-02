@@ -5,7 +5,10 @@ import Coupon from "../../../../model/CoupanScehma";
 import { getUserDate } from "@/helper/getUserData";
 import { cookies } from "next/headers";
 
-export async function DELETE( req :NextRequest,{params }:{ params : { id : string } } ) {
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
 
     try{
         await dbConnect()
@@ -25,7 +28,7 @@ export async function DELETE( req :NextRequest,{params }:{ params : { id : strin
                 { status: 401 }
                 );
         }
-        const id =await params?.id;
+        const { id } = await params;
         if(!id){
             return NextResponse.json(
                 { message: "coupan id is required" },
@@ -61,7 +64,10 @@ export async function DELETE( req :NextRequest,{params }:{ params : { id : strin
 }
 
 
-export async function PATCH(req :NextRequest, {params}:{params :{ id:string}}){
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
     try{
         await dbConnect()
         const cookiestore=await cookies()
@@ -80,7 +86,7 @@ export async function PATCH(req :NextRequest, {params}:{params :{ id:string}}){
                 { status: 401 }
                 );
                 }
-                const id=await params?.id;
+                const { id } = await params;
                 if(!id){
                     return NextResponse.json(
                         { message: "id is required" },

@@ -1,43 +1,37 @@
-import { NextRequest,NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/app/lib/dbconnect";
 import PromotionSchema from "@/app/model/PromotionSchema";
 
-export async function GET(request: NextRequest , response :NextResponse) {
+export async function GET(req: NextRequest) {
+  try {
+    // Connect to MongoDB
+    await connectDB();
 
     const now = new Date();
-    console.log("now" , now)
-    await connectDB
-    try{
- 
-    const promotion = await PromotionSchema.find(
-        {
-            isActive: true,
-            startDate: { $lte: now },
-            endDate: { $gte: now },
-        }
-    )
 
-console.log("promotion",promotion)
-    //  console.log("promtion" ,promotion)
-     return NextResponse.json(
-        {
-            success: true,
-            message: "Promotion found",
-             promotion
-            }
-        ,{status:200}
-     )
+    // Fetch active promotions
+    const promotions = await PromotionSchema.find({
+      isActive: true,
+      startDate: { $lte: now },
+      endDate: { $gte: now },
+    });
+
+    if (!promotions || promotions.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No active promotions found" },
+        { status: 404 }
+      );
     }
-    catch(err:any){
-        console.log("error on feting promotion" ,err)
-          return NextResponse.json({
-            success: false,
-            error: "Error fetching promotion",
-          } 
-        ,{status:500})
 
-     } 
-
-
-
+    return NextResponse.json(
+      { success: true, message: "Promotions fetched successfully", promotions },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    console.error("Error fetching promotions:", error);
+    return NextResponse.json(
+      { success: false, message: "Error fetching promotions", error: error.message },
+      { status: 500 }
+    );
+  }
 }

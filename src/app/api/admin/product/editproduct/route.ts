@@ -4,37 +4,26 @@ import Product from "../../../../model/product";
 import { cookies } from "next/headers";
 import { getUserDate } from "../../../../../helper/getUserData";
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
-
-
-  // Get the token from cookies
-  const cookieStore =await cookies();
+export async function GET(req: Request) {
+  // Get token from cookies
+  const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value || "";
 
-  if (!token) {
-    return NextResponse.json({ message: "No token exists" }, { status: 401 });
-  }
+  if (!token) return NextResponse.json({ message: "No token exists" }, { status: 401 });
 
   const decoded = await getUserDate(token);
-  if (!decoded) {
-    return NextResponse.json({ message: "Invalid token" }, { status: 401 });
-  }
+  if (!decoded) return NextResponse.json({ message: "Invalid token" }, { status: 401 });
 
   try {
-    // Connect to the database
     await connectDB();
 
-    // Parse query parameters
     const { searchParams } = new URL(req.url);
     const limit = parseInt(searchParams.get("limit") || "5");
     const page = parseInt(searchParams.get("page") || "1");
-
     const skip = (page - 1) * limit;
 
     // Fetch paginated products
     const products = await Product.find({}).skip(skip).limit(limit).lean();
-
-    // Optionally: total count (for frontend pagination)
     const total = await Product.countDocuments();
 
     return NextResponse.json(

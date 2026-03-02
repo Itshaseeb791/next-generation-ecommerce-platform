@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
     if (!user.isActive) {
       return Response.json({ error: "Account is inactive. Contact admin." }, { status: 403 });
     }
+    console.log('user found in backend',user)
 
     const tokenData = {
     id: user._id.toString(),
