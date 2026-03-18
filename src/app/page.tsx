@@ -72,6 +72,9 @@ export default function HomePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
 
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
+  const [loadingRecommendations, setLoadingRecommendations] = useState(false);
+
 
  
   const productsPerPage = 6;
@@ -139,6 +142,33 @@ export default function HomePage() {
     fetchCart();
   }, [category, search, sortValue, currentPage]);
 
+  useEffect(() => {
+  const fetchRecommendations = async () => {
+    try {
+      setLoadingRecommendations(true);
+
+      const response = await fetch('/api/recommendations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch recommendations');
+      }
+
+      const data = await response.json();
+      console.log("data found in page",data.recommendations)
+      setRecommendedProducts(data.recommendations || []);
+    } catch (error) {
+      console.error('Recommendation error:', error);
+    } finally {
+      setLoadingRecommendations(false);
+    }
+  };
+
+  fetchRecommendations();
+}, []);
+
 function getDiscountedVariants(product: Product, promotions: Promotion[]) {
   return product.variants.map((variant) => {
     let bestDiscountedPrice = variant.price;
@@ -187,29 +217,87 @@ return (
  <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
     <HeroSectionOne />
 
+  {/* ================= RECOMMENDED SECTION ================= */}
+    {recommendedProducts.length > 0 && (
+      <section className="max-w-7xl mx-auto px-6 mt-20">
+        <div className="flex items-center justify-between mb-10">
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Recommended For You
+          </h2>
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-300 to-transparent ml-6" />
+        </div>
+
+        {loadingRecommendations ? (
+          <div className="flex gap-6 overflow-x-auto pb-4">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="min-w-[260px] h-80 bg-gray-200/60 dark:bg-gray-700/40 
+                rounded-2xl animate-pulse"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex gap-8 overflow-x-auto pb-4">
+            {recommendedProducts.map((product: any) => (
+              <Link
+                key={product._id}
+                href={`/productDetail/${product.slug}`}
+                className="min-w-[260px] group bg-white/70 dark:bg-gray-800/60 
+                backdrop-blur-xl border border-gray-200/60 dark:border-gray-700
+                rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-500 p-5"
+              >
+                <div className="relative h-52 w-full mb-5 overflow-hidden rounded-xl">
+                  <Image
+                    src={product?.image || "/placeholder.png"}
+                    alt={product.name}
+                    fill
+                    className="object-cover group-hover:scale-110 transition duration-700"
+                  />
+                </div>
+
+                <h3 className="font-semibold text-gray-900 dark:text-white line-clamp-1">
+                  {product.name}
+                </h3>
+
+                <p className="text-indigo-600 font-semibold mt-2">
+                  Rs {product.originalPrice.toFixed(2)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
+
+    {/* ================= CATEGORY TITLE ================= */}
     {category && (
-      <div className="text-4xl font-extrabold text-center my-12 capitalize tracking-tight text-gray-800 dark:text-white">
-        {category}
+      <div className="text-center my-16">
+        <h1 className="text-5xl font-extrabold capitalize tracking-tight 
+        bg-gradient-to-r from-indigo-600 to-purple-600 
+        bg-clip-text text-transparent">
+          {category}
+        </h1>
       </div>
     )}
 
-    {/* Sort dropdown */}
-    <div className="flex justify-center my-6">
+ {/* ================= SORT DROPDOWN ================= */}
+    <div className="flex justify-center mb-12">
       <select
-        id="sort"
         value={sortValue}
         onChange={(e) => setSortValue(e.target.value)}
-        className="w-56 px-4 py-3 border text-base font-medium rounded-xl 
-        bg-white dark:bg-gray-800 dark:text-white 
+        className="w-60 px-5 py-3 rounded-2xl border 
+        bg-white dark:bg-gray-800
         border-gray-300 dark:border-gray-700
-        shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none transition"
+        shadow-sm focus:ring-2 focus:ring-indigo-500
+        font-medium transition"
       >
-        <option value="">Sort...</option>
+        <option value="">Sort Products</option>
         <option value="lowToHigh">Price: Low to High</option>
         <option value="highToLow">Price: High to Low</option>
         <option value="featured">Featured</option>
-        <option value="newToOld">Date: New to Old</option>
-        <option value="oldToNew">Date: Old to New</option>
+        <option value="newToOld">Newest</option>
+        <option value="oldToNew">Oldest</option>
       </select>
     </div>
 
@@ -341,75 +429,64 @@ return (
       </div>
     )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-10">
-          <button
-            disabled={currentPage <= 1}
-            onClick={() => setCurrentPage(1)}
-            className={`px-4 py-2 rounded-lg font-medium ${
-              currentPage <= 1
-                ? 'bg-indigo-200 cursor-not-allowed'
-                : 'bg-indigo-500 hover:bg-indigo-600 text-white'
-            }`}
-          >
-            &lt;&lt;
-          </button>
-          <button
-            disabled={currentPage <= 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-            className={`px-4 py-2 rounded-lg font-medium ${
-              currentPage <= 1
-                ? 'bg-indigo-200 cursor-not-allowed'
-                : 'bg-indigo-500 hover:bg-indigo-600 text-white'
-            }`}
-          >
-            &lt;
-          </button>
+  {/* ================= PREMIUM PAGINATION ================= */}
+    {totalPages > 1 && (
+      <div className="flex flex-wrap justify-center items-center gap-3 pb-20">
+        {[1, "<<"].includes(currentPage) && null}
+        
+        <button
+          disabled={currentPage <= 1}
+          onClick={() => setCurrentPage(1)}
+          className="px-4 py-2 rounded-xl border bg-white hover:bg-gray-100 transition"
+        >
+          ⏮
+        </button>
 
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .slice(
-              Math.max(currentPage - 3, 0),
-              Math.min(currentPage + 2, totalPages)
-            )
-            .map((page) => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`px-4 py-2 rounded-lg font-medium ${
-                  page === currentPage
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-indigo-200 hover:bg-indigo-300'
-                }`}
-              >
-                {page}
-              </button>
-            ))}
+        <button
+          disabled={currentPage <= 1}
+          onClick={() => setCurrentPage((p) => p - 1)}
+          className="px-4 py-2 rounded-xl border bg-white hover:bg-gray-100 transition"
+        >
+          ←
+        </button>
 
-          <button
-            disabled={currentPage >= totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-            className={`px-4 py-2 rounded-lg font-medium ${
-              currentPage >= totalPages
-                ? 'bg-indigo-200 cursor-not-allowed'
-                : 'bg-indigo-500 hover:bg-indigo-600 text-white'
-            }`}
-          >
-            &gt;
-          </button>
-          <button
-            disabled={currentPage >= totalPages}
-            onClick={() => setCurrentPage(totalPages)}
-            className={`px-4 py-2 rounded-lg font-medium ${
-              currentPage >= totalPages
-                ? 'bg-indigo-200 cursor-not-allowed'
-                : 'bg-indigo-500 hover:bg-indigo-600 text-white'
-            }`}
-          >
-            &gt;&gt;
-          </button>
-        </div>
-      )}
+        {Array.from({ length: totalPages }, (_, i) => i + 1)
+          .slice(
+            Math.max(currentPage - 3, 0),
+            Math.min(currentPage + 2, totalPages)
+          )
+          .map((page) => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`px-4 py-2 rounded-xl font-medium transition
+              ${
+                page === currentPage
+                  ? "bg-indigo-600 text-white shadow-md"
+                  : "bg-gray-100 hover:bg-gray-200"
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+
+        <button
+          disabled={currentPage >= totalPages}
+          onClick={() => setCurrentPage((p) => p + 1)}
+          className="px-4 py-2 rounded-xl border bg-white hover:bg-gray-100 transition"
+        >
+          →
+        </button>
+
+        <button
+          disabled={currentPage >= totalPages}
+          onClick={() => setCurrentPage(totalPages)}
+          className="px-4 py-2 rounded-xl border bg-white hover:bg-gray-100 transition"
+        >
+          ⏭
+        </button>
+      </div>
+    )}
     </div>
   );
 }
