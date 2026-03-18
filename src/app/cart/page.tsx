@@ -74,119 +74,191 @@ const totalSavings = selectedItems.reduce(
   0
 );
 
-  return (
-    <div className="p-6 max-w-4xl mx-auto"> {/* ✅ Updated Style */}
-      <h1 className="text-2xl font-bold mb-6">Your Shopping Cart</h1> 
+return (
+  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 py-12 px-6">
+    <div className="max-w-6xl mx-auto">
+
+      {/* ================= HEADER ================= */}
+      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-10">
+        Your Shopping Cart
+      </h1>
+
+      {/* ================= EMPTY STATE ================= */}
       {cartItems.length === 0 ? (
-        <p className="text-gray-500">Your cart is empty.</p>
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-12 text-center">
+          <p className="text-gray-500 text-lg">Your cart is empty.</p>
+        </div>
       ) : (
-        cartItems.map((item: CartItem, index: number) => (
-          <div
-            key={`${item._id}-${item.size}`} 
-              className="flex flex-col sm:flex-row sm:items-center justify-between border rounded-md p-4 shadow-sm gap-4 bg-white" // ✅ Better layou
+        <div className="grid lg:grid-cols-3 gap-10">
 
-         
-          >
-             {/* Selection checkbox */}
-  <div className="flex items-center gap-4 w-full sm:w-auto">
-            <input
+          {/* ================= CART ITEMS ================= */}
+          <div className="lg:col-span-2 space-y-6">
 
-  type="checkbox"
-  checked={!!selectedItems.find(i => i._id === item._id && i.size === item.size)}
-  onChange={() => toggleSelectedItem(item)}
-//  className="flex items-center gap-4 w-full sm:w-auto"
-/>
-            {/* Image and Info */}
-            {/* <div className="flex gap-4 items-center"> */}
-             <Image
-  src={typeof item.image === 'string' ? item.image : '/placeholder.png'}
-  alt={item.product?.name || 'Product Image'}
-  width={80}
-  height={80}
-  className="rounded object-cover"
-/>
-              <div>
-                <p className="font-medium">{item?.name || 'Unnamed Product'}</p>
-                <p className="text-sm text-gray-600">Size: {item.size} | Qty: {item.quantity}</p>
-               {item.discountedPrice < item.originalPrice ? (
-  <p className="text-sm">
-    <span className="line-through text-gray-400 mr-2">
-      Rs. {(item.originalPrice ?? 0).toLocaleString()}
-    </span>
-    <span className="text-green-600 font-medium">
-      Rs. {(item.discountedPrice?? 0).toLocaleString()}
-    </span>
-  </p>
-) : (
-  <p className="text-sm">Rs. {(item.originalPrice??0).toLocaleString()}</p>
-)}
+            {cartItems.map((item: CartItem) => (
+              <div
+                key={`${item._id}-${item.size}`}
+                className="
+                bg-white dark:bg-gray-900
+                border border-gray-200 dark:border-gray-800
+                rounded-2xl
+                shadow-sm
+                hover:shadow-md
+                transition-all duration-300
+                p-6
+                flex flex-col sm:flex-row sm:items-center justify-between gap-6
+              "
+              >
 
-{/* ✅ Show applied promotions */}
-{item.appliedPromotions?.length > 0 && (
-  <p className="text-xs text-blue-600">
-    Promotions: {item.appliedPromotions.join(", ")}
-  </p>
-)}
+                {/* LEFT SECTION */}
+                <div className="flex items-center gap-5 flex-1">
 
+                  <input
+                    type="checkbox"
+                    checked={!!selectedItems.find(i => i._id === item._id && i.size === item.size)}
+                    onChange={() => toggleSelectedItem(item)}
+                    className="w-5 h-5 accent-black"
+                  />
+
+                  <Image
+                    src={typeof item.image === 'string' ? item.image : '/placeholder.png'}
+                    alt={item.product?.name || 'Product Image'}
+                    width={90}
+                    height={90}
+                    className="rounded-xl object-cover"
+                  />
+
+                  <div>
+                    <p className="font-semibold text-gray-900 dark:text-white">
+                      {item?.name || 'Unnamed Product'}
+                    </p>
+
+                    <p className="text-sm text-gray-500 mt-1">
+                      Size: {item.size} • Qty: {item.quantity}
+                    </p>
+
+                    {/* PRICE */}
+                    {item.discountedPrice < item.originalPrice ? (
+                      <p className="mt-2 text-sm">
+                        <span className="line-through text-gray-400 mr-2">
+                          Rs. {(item.originalPrice ?? 0).toLocaleString()}
+                        </span>
+                        <span className="text-black dark:text-white font-semibold">
+                          Rs. {(item.discountedPrice ?? 0).toLocaleString()}
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="mt-2 font-semibold">
+                        Rs. {(item.originalPrice ?? 0).toLocaleString()}
+                      </p>
+                    )}
+
+                    {item.appliedPromotions?.length > 0 && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        {item.appliedPromotions.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* RIGHT SECTION */}
+                <div className="flex items-center gap-4">
+
+                  {/* Quantity Controls */}
+                  <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <button
+                      className="px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                      onClick={() =>
+                        updateQuantity({ ...item, quantity: Math.max(item.quantity - 1, 1) })
+                      }
+                    >
+                      −
+                    </button>
+
+                    <span className="px-4 font-medium">
+                      {item.quantity}
+                    </span>
+
+                    <button
+                      className="px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                      onClick={() =>
+                        updateQuantity({ ...item, quantity: item.quantity + 1 })
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  {/* Remove Button */}
+                  <button
+                    disabled={!!disabledButtons[`${item._id}-${item.size}`]}
+                    className={`
+                      px-4 py-2 rounded-full text-sm font-medium
+                      border border-gray-300 dark:border-gray-700
+                      hover:bg-gray-100 dark:hover:bg-gray-800
+                      transition-all duration-300
+                      ${disabledButtons[`${item._id}-${item.size}`] ? "opacity-50 cursor-not-allowed" : ""}
+                    `}
+                    onClick={() => {
+                      setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: true }));
+                      removeItem(item).finally(() => {
+                        setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: false }));
+                      });
+                    }}
+                  >
+                    {disabledButtons[`${item._id}-${item.size}`] ? "Removing..." : "Remove"}
+                  </button>
+
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* ================= SUMMARY PANEL ================= */}
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm p-8 h-fit">
+
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+              Order Summary
+            </h2>
+
+            <div className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex justify-between">
+                <span>Total</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  Rs. {(total ?? 0).toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>You Saved</span>
+                <span className="font-semibold">
+                  Rs. {(totalSavings ?? 0).toLocaleString()}
+                </span>
               </div>
             </div>
 
-            {/* Actions */}
-            <div  className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-           {/* <div className="flex items-center border rounded overflow-hidden mx-60"> */}
-              <button
-                className="px-2 py-1 border"
-                onClick={() =>
-                  updateQuantity({ ...item, quantity: item.quantity + 1 })
-                }
-              >
-                +
-              </button>
+            <button
+              onClick={handlecheckout}
+              disabled={cartItems.length === 0}
+              className="
+                w-full mt-8
+                bg-black dark:bg-white
+                text-white dark:text-black
+                py-3 rounded-xl
+                font-medium
+                hover:opacity-90
+                transition-all duration-300
+                disabled:opacity-50 disabled:cursor-not-allowed
+              "
+            >
+              Proceed to Checkout
+            </button>
 
-              <button
-                className="px-2 py-1 border"
-                onClick={() =>
-                  updateQuantity({ ...item, quantity: Math.max(item.quantity - 1, 1) })
-                }
-              >
-                -
-              </button>
-                </div>
-         <button
-  disabled={!!disabledButtons[`${item._id}-${item.size}`]}
-  className={`px-2 py-1 bg-red-500 text-white rounded transition
-    ${disabledButtons[`${item._id}-${item.size}`] ? "opacity-50 cursor-not-allowed" : "hover:bg-red-600"}`}
-  onClick={() => {
-    setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: true }));
-    removeItem(item).finally(() => {
-      // re-enable if needed
-      setDisabledButtons(prev => ({ ...prev, [`${item._id}-${item.size}`]: false }));
-    });
-  }}
->
-  {disabledButtons[`${item._id}-${item.size}`] ? "Removing..." : "Remove"}
-</button>
-
-            {/* </div> */}
           </div>
-        ))
+        </div>
       )}
-      {/* Total */}
-      <div className="mt-6 font-semibold text-lg">
-        Total: Rs. {(total?? 0).toLocaleString()}
-      </div>
-      <div className='mt-4'>
-        <button
-        // disabled={isDisabled}
-        onClick={handlecheckout}
-        className='bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition'
-        disabled={cartItems.length==0}
-        >
-          Check Out
-        </button>
-      </div>
     </div>
-  );
+  </div>
+);
 };
 
 export default CartPage;
