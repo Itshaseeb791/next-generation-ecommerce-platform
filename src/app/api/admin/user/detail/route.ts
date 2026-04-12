@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "../../../../lib/dbconnect";
 import User from "../../../../model/User";
-import { getUserData } from "../../../../../helper/getUserData";
 import { getUserDate } from "../../../../../helper/getUserData";
 import { json } from "stream/consumers";
 import { cookies } from "next/headers";

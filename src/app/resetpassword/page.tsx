@@ -1,9 +1,10 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import toast from 'react-hot-toast';
 
-export default function ResetPasswordPage() {
+// ← Split into inner component that uses useSearchParams
+function ResetPasswordForm() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
@@ -30,25 +31,34 @@ export default function ResetPasswordPage() {
   };
 
   return (
+    <form onSubmit={handleSubmit} className="p-6 bg-white rounded shadow w-full max-w-md">
+      <h2 className="text-xl font-bold mb-4">Reset Password</h2>
+      <input
+        type="password"
+        className="border p-2 w-full mb-4"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="New password"
+        required
+      />
+      <button
+        type="submit"
+        className="w-full bg-green-600 text-white py-2 rounded"
+        disabled={loading}
+      >
+        {loading ? 'Resetting...' : 'Reset Password'}
+      </button>
+    </form>
+  );
+}
+
+// ← Outer page wraps inner component in Suspense
+export default function ResetPasswordPage() {
+  return (
     <div className="min-h-screen flex items-center justify-center">
-      <form onSubmit={handleSubmit} className="p-6 bg-white rounded shadow w-full max-w-md">
-        <h2 className="text-xl font-bold mb-4">Reset Password</h2>
-        <input
-          type="password"
-          className="border p-2 w-full mb-4"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="New password"
-          required
-        />
-        <button
-          type="submit"
-          className="w-full bg-green-600 text-white py-2 rounded"
-          disabled={loading}
-        >
-          {loading ? 'Resetting...' : 'Reset Password'}
-        </button>
-      </form>
+      <Suspense fallback={<div>Loading...</div>}>
+        <ResetPasswordForm />
+      </Suspense>
     </div>
   );
 }
