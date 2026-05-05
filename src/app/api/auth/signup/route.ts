@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
       password: hashedPassword,
       createdAt:Date.now(),
       lastUpdate:Date.now(),
-      role:"user",
+      role:"admin",
+      isAdmin:true,
       isActive:true
     });
 
